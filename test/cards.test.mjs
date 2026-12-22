@@ -287,3 +287,26 @@ test("charter: no filled button, tiles of 10 px, a 90 px banner", () => {
   assert.match(css, /\.row \{[^}]*border-radius: 10px/);
   assert.doesNotMatch(css, /\.btn[^{]*\{[^}]*background: var\(--(c|primary-color)\)/);
 });
+
+test("the status pill is placed again once the page's font is loaded, and after ha-card has drawn itself", async () => {
+  const p = page();
+  const card = await make(p, "tariff-card");
+  const heard = new Map();
+  p.window.document.fonts = { addEventListener: (type, fn) => heard.set(type, fn), removeEventListener: (type) => heard.delete(type) };
+  let fitted = 0;
+  card._fitPill = () => fitted++;
+  card.connectedCallback();
+  heard.get("loadingdone")();
+  assert.equal(fitted, 1);
+  // Home Assistant's ha-card has no size before its own drawing: measured after it.
+  let drawn;
+  card.shadowRoot.querySelector = () => ({ updateComplete: new Promise((r) => (drawn = r)) });
+  card._fitDrawn();
+  assert.equal(fitted, 1);
+  drawn();
+  await settle();
+  assert.equal(fitted, 2);
+  card.disconnectedCallback();
+  assert.equal(heard.size, 0);
+  delete p.window.document.fonts;
+});

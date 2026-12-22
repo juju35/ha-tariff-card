@@ -137,6 +137,9 @@ class TariffCard extends RcCard {
       });
       this._resize.observe(this);
     }
+    // The page's font can come after the first drawing: the title is wider with it, the pill is placed again.
+    this._onFonts ??= () => this._fitPill();
+    document.fonts?.addEventListener?.("loadingdone", this._onFonts);
     this._load();
   }
 
@@ -147,6 +150,7 @@ class TariffCard extends RcCard {
     this._timer = undefined;
     this._io?.disconnect();
     this._resize?.disconnect();
+    document.fonts?.removeEventListener?.("loadingdone", this._onFonts);
     this._fitWidth = undefined;
     if (this._fitFrame) cancelAnimationFrame(this._fitFrame);
     this._seen = false;
@@ -281,6 +285,13 @@ class TariffCard extends RcCard {
     }
   }
 
+  // After a drawing: Home Assistant's ha-card draws itself a moment after it is created, nothing has a size before.
+  _fitDrawn() {
+    const drawn = this.shadowRoot.querySelector?.("ha-card")?.updateComplete;
+    if (drawn?.then) drawn.then(() => this._fitPill());
+    else this._fitPill();
+  }
+
   // The answer: the best offer and what it saves, or the contract kept and how far the next one is.
   _verdict(m) {
     const per = m.full ? this._t("per_year") : this._t("over", { d: this._period(m) });
@@ -386,7 +397,7 @@ class TariffCard extends RcCard {
     const head = this._head(m, this._config.show_subtitle !== false && sub ? `<div class="subt">${rcEsc(sub)}</div>` : "");
     const body = m.kwh ? this._verdict(m) + this._months(m) + this._tips(m) + this._offers(m) + this._prices(m) : `<div class="hint">${rcEsc(this._t(m.state === "load" ? "hint_load" : "hint_none"))}</div>`;
     this._paint(m.state, head + body, "", this._dark() ? " dk" : "");
-    this._fitPill();
+    this._fitDrawn();
   }
 
   _bindAfter(root) {
@@ -602,7 +613,7 @@ class TariffMiniCard extends rcMini(TariffCard, "tariff-mini-card", "") {
       <ha-card class="lvl-${m.state} bn${dk}">${this._head(m, `<div class="rs">${chips}</div>`)}</ha-card>`;
     else this._paintMini({ level: m.state, icon: "mdi:scale-balance", status: this._status(m), chips, cls: dk, bindChips: false, title: m.name });
     if (c.illustration !== false && c.navigation_path) rcBindNav(this.shadowRoot.querySelector(".head"), c.navigation_path);
-    this._fitPill();
+    this._fitDrawn();
   }
 }
 
