@@ -235,6 +235,20 @@ test("the year and the calendar are read once for every card of the page, the ca
   assert.equal(again.fetched, 0);
 });
 
+test("a year read empty is read again, not kept for the day", async () => {
+  const p = page();
+  const hass = makeHass({ from: NOW });
+  assert.equal((await p.tfRead(hass, { energy: "sensor.linky" }, NOW, "UTC")).rows.length, 0);
+  await settle();
+  const ready = makeHass();
+  assert.ok((await p.tfRead(ready, { energy: "sensor.linky" }, NOW, "UTC")).rows.length);
+});
+
+test("the calendar's site down: the days kept in the browser still serve", async () => {
+  const p = page({ csv: null, store: { "ha-tariff-card-tempo": JSON.stringify({ "2026-11-02": "red" }) } });
+  assert.deepEqual(json(await p.tfTempo(NOW, "UTC")), { "2026-11-02": "red" });
+});
+
 test("names of the config are escaped; offers that are not a list are refused", async () => {
   const p = page();
   const card = await make(p, "tariff-card", { title: "<b>x</b>", offers: [{ name: "<img src=x>", price: 0.01 }] });

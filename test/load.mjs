@@ -70,6 +70,7 @@ export const load = ({ now } = {}) => {
       removeEventListener() {},
     },
     history: { pushState() {} },
+    AbortSignal,
     // Looked up at each call, so a test's mock timers (t.mock.timers) apply.
     setTimeout: (...a) => globalThis.setTimeout(...a),
     clearTimeout: (id) => globalThis.clearTimeout(id),
@@ -110,7 +111,7 @@ export const load = ({ now } = {}) => {
   const code = [read("shared"), ...cards.map((c) => `{\n${read(c)}}\n`)].join("\n");
   return vm.runInContext(
     `${code}
-    ({ RcCard, RC_I18N, TF_I18N, rcLang, TF_TARIFF, tfPower, tfRanges, tfShares, tfOffers, tfHours, tfMeters, tfCalendar, tfReplay, tfFit, tfModel, tfRedSaving, customElements, window,
+    ({ RcCard, RC_I18N, TF_I18N, rcLang, TF_TARIFF, tfPower, tfRanges, tfShares, tfOffers, tfHours, tfMeters, tfCalendar, tfRead, tfTempo, tfReplay, tfFit, tfModel, tfRedSaving, customElements, window,
        cards: Object.fromEntries(${JSON.stringify([...cards, "tariff-mini-card"])}.map((t) => [t, customElements.get(t)])) })`,
     ctx,
   );

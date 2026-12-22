@@ -160,8 +160,9 @@ export const tfRead = (hass, { energy, power_sensor }, now, tz) => {
     return { rows: ids.flatMap((id) => r?.[id] || []), peak };
   })();
   tfReads.set(key, read);
-  // Not kept when it failed: read again by the next card, or at the next try.
-  read.catch(() => tfReads.delete(key));
+  // Not kept when it failed or found nothing (the Energy dashboard not loaded yet, or set up later): read again at the
+  // next try.
+  read.then((d) => d.rows.length || tfReads.delete(key)).catch(() => tfReads.delete(key));
   return read;
 };
 
@@ -172,6 +173,8 @@ const TF_CALENDAR = "https://jourtempo.fr/api/v1/tempo-historique.csv";
 const TF_STORE = "ha-tariff-card-tempo";
 const TF_COLORS = { bleu: "blue", blanc: "white", rouge: "red" };
 const TF_RETRY = 60 * 60e3;
+// The card waits this long at most for the calendar, then goes on without Tempo.
+const TF_WAIT = 15e3;
 
 export const tfCalendar = (csv, from = "") => {
   const out = {};
@@ -187,13 +190,14 @@ export const tfTempo = (now, tz) => {
   const entry = { last, at: now, failed: false };
   tfTempoRead = entry;
   entry.read = (async () => {
+    let kept = null;
     try {
-      const kept = JSON.parse(localStorage.getItem(TF_STORE));
+      kept = JSON.parse(localStorage.getItem(TF_STORE));
       if (kept?.[last]) return kept;
     } catch {
       // Nothing kept, or no storage.
     }
-    const r = await fetch(TF_CALENDAR).catch(() => null);
+    const r = await fetch(TF_CALENDAR, { signal: AbortSignal.timeout?.(TF_WAIT) }).catch(() => null);
     const days = r?.ok ? tfCalendar(await r.text().catch(() => ""), tfDay(p.y, p.mo - 13, 1)) : {};
     if (!days[last]) entry.failed = true;
     else
@@ -202,7 +206,8 @@ export const tfTempo = (now, tz) => {
       } catch {
         // Storage full or refused: read again next time.
       }
-    return days;
+    // The site down: the days already known are enough for the full months.
+    return Object.keys(days).length ? days : kept || {};
   })();
   return entry.read;
 };
