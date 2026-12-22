@@ -98,18 +98,45 @@ The Marketplace registers the dashboard resource for you: `/local/community/ha-t
 
 ## Configuration
 
-Every option but the lists is in the visual editor. In YAML:
+### Card types
+
+| Card | Type |
+|---|---|
+| Tariff Card | `custom:tariff-card` |
+| Tariff Mini Card | `custom:tariff-mini-card` |
+
+### Visual editor
+
+Edit a dashboard, click **Add card** and search for **Tariff Card** or **Tariff Mini Card**. The meter of your Energy dashboard is used as it is; choose your contract, the subscribed power and the off-peak hours, other energy sensors if you wish, the apparent power sensor, Tempo or not, the title, the illustration and the language. The preview updates live, and options left at their default are kept out of the generated YAML. The options marked *YAML only* below are set in YAML.
+
+### Minimal
 
 ```yaml
-# The Energy dashboard's meter, a 6 kVA peak / off-peak contract
+type: custom:tariff-card
+```
+
+```yaml
+type: custom:tariff-mini-card
+```
+
+With your contract, the savings are counted against it:
+
+```yaml
 type: custom:tariff-card
 contract: hphc
 off_peak: 22:30-06:30
+```
 
-# A 9 kVA Tempo contract read from its six indexes, the subscribed power checked
+### Full options
+
+A 9 kVA Tempo contract read from its six indexes, the subscribed power checked:
+
+```yaml
 type: custom:tariff-card
+title: Tariffs
 contract: tempo
 power: 9
+off_peak: 22:00-06:00
 energy:
   - sensor.linky_blue_off_peak
   - sensor.linky_blue_peak
@@ -118,31 +145,54 @@ energy:
   - sensor.linky_red_off_peak
   - sensor.linky_red_peak
 power_sensor: sensor.linky_apparent_power
-
-# Two lines on a phone dashboard
-type: custom:tariff-mini-card
-contract: base
+tempo_calendar: true
+compare:
+  - base
+  - hphc
+  - tempo
+offers:
+  - name: Weekend
+    monthly: 15.86
+    price: 0.2180
+    weekend: 0.1610
+show_title: true
+show_subtitle: true
+navigation_path: /energy
+illustration: true
+illustration_theme: auto
+animations: true
+language: fr
 ```
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `contract` | string | | Both: your contract, `base`, `hphc` (peak / off-peak), `tempo` or the `name` of one of your `offers`. Without it, the best offer is compared with Base |
-| `power` | number | `6` | Both: subscribed power in kVA (3, 6, 9, 12, 15, 18, 24, 30 or 36) |
-| `off_peak` | string | `22:00-06:00` | Both: your off-peak hours; several ranges separated by commas |
-| `energy` | string or list | Energy dashboard | Both: the meter's energy sensors (or statistics); several indexes are added up |
-| `power_sensor` | string | | Both: the home's apparent power (VA) or power (W), for the subscribed power |
-| `tempo_calendar` | boolean | `true` | Both: compare Tempo, reading the past days' colours on [Jour Tempo](https://jourtempo.fr/) |
-| `offers` | list | | Both (YAML only): [your own offers](#your-own-offers) |
-| `compare` | list | `[base, hphc, tempo]` | Both (YAML only): the regulated offers compared |
-| `title` | string | `Tariffs` | Both: card title |
-| `show_title` | boolean | `true` | Both: show the title |
-| `show_subtitle` | boolean | `true` | Both: the time covered and the consumption under the title |
-| `navigation_path` | string | | Both: a tap on the header opens this dashboard path |
-| `illustration` | boolean | `true` | Both: the illustrated header (`false`: the classic header) |
-| `illustration_theme` | string | `auto` | Both: `auto` (follows the Home Assistant theme), `day` or `night` |
-| `animations` | boolean | `true` | Both: the offers' sheets swaying |
-| `zoom` | boolean | `true` | Mini card: the zoom button |
-| `language` | string | Home Assistant's | Both: one of the [languages](#translations) |
+```yaml
+type: custom:tariff-mini-card
+contract: base
+zoom: true
+```
+
+### Options reference
+
+| Option | Card | Type | Default | Description |
+|---|---|---|---|---|
+| `contract` | both | string | — | Your contract, `base`, `hphc` (peak / off-peak), `tempo` or the `name` of one of your `offers`. Without it, the best offer is compared with Base |
+| `power` | both | number | `6` | Subscribed power in kVA (3, 6, 9, 12, 15, 18, 24, 30 or 36) |
+| `off_peak` | both | string | `22:00-06:00` | Your off-peak hours; several ranges separated by commas |
+| `energy` | both | string or list | Energy dashboard | The meter's energy sensors (or statistics); several indexes are added up |
+| `power_sensor` | both | string | — | The home's apparent power (VA) or power (W), for the subscribed power |
+| `tempo_calendar` | both | boolean | `true` | Compare Tempo, reading the past days' colours on [Jour Tempo](https://jourtempo.fr/) |
+| `offers` | both | list | — | YAML only. [your own offers](#your-own-offers) |
+| `compare` | both | list | `[base, hphc, tempo]` | YAML only. The regulated offers compared |
+| `title` | both | string | `Tariffs` | Card title |
+| `show_title` | both | boolean | `true` | Show the title |
+| `show_subtitle` | both | boolean | `true` | The time covered and the consumption under the title |
+| `navigation_path` | both | string | — | A tap on the header opens this dashboard path |
+| `illustration` | both | boolean | `true` | The illustrated header (`false`: the classic header) |
+| `illustration_theme` | both | string | `auto` | `auto` (follows the Home Assistant theme), `day` or `night` |
+| `animations` | both | boolean | `true` | The offers' sheets swaying |
+| `zoom` | mini | boolean | `true` | The zoom button |
+| `language` | both | string | Home Assistant's | One of the [languages](#translations) |
+
+"Both": the mini card uses the option in its opened view, and its visual editor offers it too, unless it is YAML only.
 
 ### Your own offers
 
@@ -270,6 +320,10 @@ The card's texts follow the language of Home Assistant. Currently supported:
 | Ελληνικά | `el` |
 
 Contributions for additional languages are welcome!
+
+## Credits
+
+EDF and Tempo are trademarks of Électricité de France; RTE is Réseau de Transport d'Électricité, publisher of the Tempo calendar; Linky is a trademark of Enedis. The days' colours are read through [Jour Tempo](https://jourtempo.fr/), an independent site. This project is not affiliated with any of them, nor with any electricity supplier. Thanks to the authors of the integrations the cards read.
 
 ## License
 
