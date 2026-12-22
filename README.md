@@ -17,7 +17,8 @@
   <a href="https://www.home-assistant.io/integrations/zha/"><img src="https://raw.githubusercontent.com/juju35/ha-tariff-card/main/images/zha.png" alt="ZHA" height="48"></a>&nbsp;&nbsp;
   <a href="https://esphome.io"><img src="https://raw.githubusercontent.com/juju35/ha-tariff-card/main/images/esphome.svg" alt="ESPHome" height="48"></a>&nbsp;&nbsp;
   <a href="https://github.com/MyElectricalData/myelectricaldata_new"><img src="https://raw.githubusercontent.com/juju35/ha-tariff-card/main/images/myelectricaldata.png" alt="MyElectricalData" height="48"></a>&nbsp;&nbsp;
-  <a href="https://github.com/bokub/ha-linky"><img src="https://raw.githubusercontent.com/juju35/ha-tariff-card/main/images/ha-linky.png" alt="HA Linky" height="48"></a>
+  <a href="https://github.com/bokub/ha-linky"><img src="https://raw.githubusercontent.com/juju35/ha-tariff-card/main/images/ha-linky.png" alt="HA Linky" height="48"></a>&nbsp;&nbsp;
+  <a href="https://github.com/hekmon/linkytic"><img src="https://raw.githubusercontent.com/juju35/ha-tariff-card/main/images/linkytic.png" alt="Linky TIC" height="48"></a>
 </p>
 
 An illustrated Lovelace card for **French electricity offers**: Base, peak / off-peak, Tempo and your own offers priced on your last twelve months, hour by hour, to know which one costs the least.
@@ -56,6 +57,7 @@ Any energy sensor with hourly long-term statistics works, the ones of your Energ
 | <img src="https://raw.githubusercontent.com/juju35/ha-tariff-card/main/images/zigbee2mqtt.png" alt="Zigbee2MQTT" width="16"> | [Zigbee2MQTT](https://www.zigbee2mqtt.io) with a ZLinky | The meter's indexes and apparent power |
 | <img src="https://raw.githubusercontent.com/juju35/ha-tariff-card/main/images/zha.png" alt="ZHA" width="16"> | [ZHA](https://www.home-assistant.io/integrations/zha/) with a ZLinky | The meter's indexes and apparent power |
 | <img src="https://raw.githubusercontent.com/juju35/ha-tariff-card/main/images/esphome.svg" alt="ESPHome" width="16"> | [ESPHome](https://esphome.io/components/teleinfo.html) (Teleinfo) | The meter's indexes and apparent power |
+| <img src="https://raw.githubusercontent.com/juju35/ha-tariff-card/main/images/linkytic.png" alt="Linky TIC" width="16"> | [Linky TIC](https://github.com/hekmon/linkytic) | The meter's indexes and apparent power |
 | <img src="https://raw.githubusercontent.com/juju35/ha-tariff-card/main/images/myelectricaldata.png" alt="MyElectricalData" width="16"> | [MyElectricalData](https://github.com/MyElectricalData/myelectricaldata_new) | The hourly consumption it imports, once it is in the Energy dashboard |
 | <img src="https://raw.githubusercontent.com/juju35/ha-tariff-card/main/images/ha-linky.png" alt="HA Linky" width="16"> | [HA Linky](https://github.com/bokub/ha-linky) | The hourly consumption it imports, once it is in the Energy dashboard |
 
