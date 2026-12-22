@@ -1,0 +1,8 @@
+{
+  "name": "Tariff Card",
+  "render_readme": true,
+  "content_in_root": false,
+  "filename": "ha-tariff-card.js",
+  "homeassistant": "2024.8.0",
+  "country": ["FR"]
+}
