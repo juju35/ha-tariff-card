@@ -310,3 +310,26 @@ test("the status pill is placed again once the page's font is loaded, and after 
   assert.equal(heard.size, 0);
   delete p.window.document.fonts;
 });
+
+test("the hours of a year read in the zone's wall clock, over both clock changes", () => {
+  const p = page();
+  const tz = "Europe/Paris";
+  const now = Date.UTC(2026, 11, 20, 14, 30);
+  const { hours } = p.tfHours(rowsOf(Date.UTC(2025, 10, 30, 23), now), now, tz);
+  const f = new Intl.DateTimeFormat("en-CA", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit" });
+  let t = Date.UTC(2025, 10, 30, 23);
+  for (const h of hours) {
+    const x = Object.fromEntries(f.formatToParts(t).map((v) => [v.type, v.value]));
+    assert.equal(`${h.day} ${h.h}`, `${x.year}-${x.month}-${x.day} ${Number(x.hour)}`);
+    assert.equal(h.dow, new Date(`${h.day}T12:00:00Z`).getUTCDay());
+    t += 36e5;
+  }
+  assert.equal(hours.length, 8760);
+});
+
+test("a calendar that stops before yesterday is asked again", async () => {
+  const store = { "ha-tariff-card-tempo": JSON.stringify({ "2026-11-02": "red" }) };
+  const card = await make(page({ csv: null, store }), "tariff-card");
+  assert.ok(card._retryAt);
+  assert.equal((await make(page(), "tariff-card"))._retryAt, null);
+});

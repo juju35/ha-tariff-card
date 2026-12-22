@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1 - 2026-12-22
+
+### Fixes
+- A Tempo calendar that stops before yesterday is asked again during the day, not only the day after.
+
+### Performance
+- The year is worked out seven times faster, and once for all the cards of the page.
+
 ## 1.0.0 - 2026-12-22
 
 ### Features

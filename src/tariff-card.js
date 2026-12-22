@@ -181,8 +181,11 @@ class TariffCard extends RcCard {
     const [data, days] = await Promise.all([tfRead(h, c, now, tz).catch(() => null), wantsTempo ? tfTempo(now, tz) : null]);
     if (key !== this._key) return;
     // A failure is tried again; what was shown stays meanwhile.
-    if (!data?.rows.length || (wantsTempo && !Object.keys(days).length)) this._retryAt = now + TF_TICK;
-    this._data = { rows: [], peak: null, ...(data || this._data) };
+    if (!data?.rows.length || (wantsTempo && !tfUpToDate(days, now, tz))) this._retryAt = now + TF_TICK;
+    // The same answer again (a retry): the year is not worked out once more.
+    if (this._data && this._days === days && (!data || data === this._read)) return;
+    this._read = data || this._read;
+    this._data = this._read || { rows: [], peak: null };
     this._days = days;
     this._now = now;
     this._sig = null;

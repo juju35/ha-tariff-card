@@ -105,7 +105,39 @@ const tfDay = (y, mo, d) => {
 // The hours of the statistics as the offers read them. With a whole year behind, the last twelve full months; else
 // everything there is, up to last night (`full: false`). A Tempo day starts at 6: the night before belongs to the
 // colour of the day before.
+const tfHoursKept = new WeakMap();
 export const tfHours = (rows, now, tz) => {
+  // Shared by the cards of the page: the year is read once, its hours are worked out once.
+  const key = `${tz ?? ""} ${rcDayStart(now, tz)}`;
+  const kept = tfHoursKept.get(rows);
+  if (kept?.key === key) return kept.value;
+  const value = tfHoursOf(rows, now, tz);
+  tfHoursKept.set(rows, { key, value });
+  return value;
+};
+
+// The wall clock of the hours of a year, in order: the zone is asked once a day, and at each hour of the days when the
+// clocks change (8,760 questions otherwise, a tenth of a second on a fast computer).
+const tfClock = (tz) => {
+  let from = 0;
+  let to = 0;
+  let shift = 0;
+  const off = (t) => {
+    const w = rcParts(t, tz);
+    return Date.UTC(w.y, w.mo, w.d, w.h, w.mi) - Math.floor(t / 60e3) * 60e3;
+  };
+  return (t) => {
+    if (t < from || t >= to) {
+      shift = off(t);
+      from = t;
+      to = off(t + 864e5) === shift ? t + 864e5 : t + 1;
+    }
+    const d = new Date(t + shift);
+    return { y: d.getUTCFullYear(), mo: d.getUTCMonth(), d: d.getUTCDate(), h: d.getUTCHours(), dow: d.getUTCDay() };
+  };
+};
+
+const tfHoursOf = (rows, now, tz) => {
   const p = rcParts(now, tz);
   const start = rcWall(p.y, p.mo - 12, 1, 0, 0, tz);
   const month = rcWall(p.y, p.mo, 1, 0, 0, tz);
@@ -119,10 +151,13 @@ export const tfHours = (rows, now, tz) => {
   const full = times.length > 0 && times[0] < start + 3 * 864e5;
   const end = full ? month : rcDayStart(now, tz);
   const hours = [];
+  const clock = tfClock(tz);
+  let last = null;
   for (const t of times) {
     if (t >= end) break;
-    const w = rcParts(t, tz);
-    hours.push({ kwh: sums.get(t), h: w.h, dow: new Date(Date.UTC(w.y, w.mo, w.d)).getUTCDay(), month: `${w.y}-${tfPad(w.mo + 1)}`, day: tfDay(w.y, w.mo, w.d), tempo: w.h < 6 ? tfDay(w.y, w.mo, w.d - 1) : tfDay(w.y, w.mo, w.d) });
+    const w = clock(t);
+    if (last?.d !== w.d || last.mo !== w.mo || last.y !== w.y) last = { y: w.y, mo: w.mo, d: w.d, month: `${w.y}-${tfPad(w.mo + 1)}`, day: tfDay(w.y, w.mo, w.d), before: tfDay(w.y, w.mo, w.d - 1) };
+    hours.push({ kwh: sums.get(t), h: w.h, dow: w.dow, month: last.month, day: last.day, tempo: w.h < 6 ? last.before : last.day });
   }
   return { hours, full };
 };
@@ -180,6 +215,12 @@ export const tfCalendar = (csv, from = "") => {
   const out = {};
   for (const m of String(csv).matchAll(/^(\d{4}-\d{2}-\d{2})[,;]"?(bleu|blanc|rouge)\b/gim)) if (m[1] >= from) out[m[1]] = TF_COLORS[m[2].toLowerCase()];
   return out;
+};
+
+// Whether the calendar goes up to yesterday.
+export const tfUpToDate = (days, now, tz) => {
+  const p = rcParts(now, tz);
+  return !!days?.[tfDay(p.y, p.mo, p.d - 1)];
 };
 
 let tfTempoRead = null;
@@ -259,7 +300,8 @@ export const tfFit = (power, kva) => {
 export const tfModel = (config, data, days, now, tz) => {
   const { hours, full } = tfHours(data.rows, now, tz);
   const known = !!days && hours.length > 0 && hours.every((h) => days[h.tempo]);
-  if (known) for (const h of hours) h.color = days[h.tempo];
+  // Shared hours: without Tempo, no colour left by another card.
+  for (const h of hours) h.color = known ? days[h.tempo] : undefined;
   const offers = tfOffers(config, { tempo: known });
   const r = tfReplay(hours, offers);
   const wanted = String(config.contract ?? "");
