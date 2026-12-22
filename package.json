@@ -22,6 +22,6 @@
     "@mdi/js": "^7.4.47",
     "acorn": "^8.19.2",
     "css-tree": "^3.2.1",
-    "playwright": "^1.66.0"
+    "playwright": "^1.66.1"
   }
 }
