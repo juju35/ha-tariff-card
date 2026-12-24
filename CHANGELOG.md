@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 - 2026-12-24
 
 ### Features
 - **Tiered prices** in your own offers: `tiers` gives the price per kWh by monthly consumption (for example 0-120 kWh, 120-300 kWh, then the rest). The count starts again each calendar month, and an hour that crosses a limit is shared between the two prices.
