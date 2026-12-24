@@ -63,6 +63,8 @@ export default {
     ed_contract_helper: "Punctul de plecare al economiilor; ofertele proprii se adaugă în YAML",
     ed_power: "Putere contractată",
     ed_power_helper: "Pe factură, în kVA",
+    ed_currency: "Monedă",
+    ed_currency_helper: "Cod precum EUR sau JPY. Dacă nu este EUR, se compară doar ofertele dvs.",
     ed_off_peak: "Ore de gol",
     ed_off_peak_helper: "De exemplu 22:30-06:30 sau două intervale: 01:00-06:00, 13:00-16:00",
     ed_energy: "Senzorii de energie ai contorului",

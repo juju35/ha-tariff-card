@@ -41,11 +41,72 @@ const TF_DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const TF_TEMPO_OFF = tfShares(tfRanges(TF_OFF_PEAK));
 const tfNum = (v) => (v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
 
+// The card's currency: its ISO code (EUR when missing or invalid), its decimals, and the gap under which two totals are
+// the same price (one euro, so 100 for a currency without decimals).
+const tfCurrencies = new Map();
+export const tfCurrency = (v) => {
+  const key = typeof v === "string" ? v.trim().toUpperCase() : "";
+  let c = tfCurrencies.get(key);
+  if (!c) {
+    let code = "EUR";
+    let digits = 2;
+    try {
+      digits = new Intl.NumberFormat("en", { style: "currency", currency: key }).resolvedOptions().maximumFractionDigits;
+      code = key;
+    } catch {
+      // Missing or invalid: euros.
+    }
+    c = { code, digits, unit: 10 ** (2 - digits), eur: code === "EUR" };
+    tfCurrencies.set(key, c);
+  }
+  return c;
+};
+
+// The tiers of an offer, by monthly kWh: `bounds` (upper limits, ascending) and one more price than bounds, the one
+// beyond the last limit (the open tier, else the last price goes on). Entries without a valid price are ignored.
+const tfTiers = (o) => {
+  const bounded = new Map();
+  let open = null;
+  for (const t of Array.isArray(o?.tiers) ? o.tiers : []) {
+    const price = tfNum(t?.price);
+    if (price == null || price < 0) continue;
+    const to = t.up_to ?? t.up_to_kwh;
+    if (to == null || to === "") open = price;
+    else if (tfNum(to) > 0) bounded.set(tfNum(to), price);
+  }
+  const bounds = [...bounded.keys()].sort((a, b) => a - b);
+  if (!bounds.length && open == null) return null;
+  const prices = bounds.map((b) => bounded.get(b));
+  prices.push(open ?? prices.at(-1));
+  return { bounds, prices, lines: prices.map((p, i) => ["tier", p, undefined, [bounds[i - 1] ?? 0, bounds[i] ?? null]]) };
+};
+
+// What `kwh` more cost when `used` kWh of the month are already counted: the hour that crosses a limit is shared.
+const tfTierCost = ({ bounds, prices }, used, kwh) => {
+  let cost = 0;
+  let left = kwh;
+  for (let i = 0; left > 0; i++) {
+    const room = i < bounds.length ? bounds[i] - used : Infinity;
+    if (room <= 0) continue;
+    const part = Math.min(left, room);
+    cost += part * prices[i];
+    used += part;
+    left -= part;
+  }
+  return cost;
+};
+
 // An offer of the config: `price` at any other time, `off_peak` during the off-peak hours, `weekend` on Saturdays and
-// Sundays, or `rates` (price, days, hours), the first that matches.
+// Sundays, or `rates` (price, days, hours), the first that matches. With `tiers` (the price by monthly kWh) it has one
+// price per tier: no other price applies.
 const tfOwn = (o, i, base, shares) => {
   const price = tfNum(o?.price);
-  if (price == null || !o.name) return null;
+  const tiers = tfTiers(o);
+  if ((price == null && !tiers) || !o.name) return null;
+  if (tiers) {
+    // `price` is the first tier's: the replay works out the cost from `tiers`.
+    return { key: `own-${i}`, name: String(o.name), icon: o.icon || "mdi:file-document-outline", monthly: tfNum(o.monthly) ?? base, lines: tiers.lines, price: () => tiers.prices[0], tiers };
+  }
   const rates = (Array.isArray(o.rates) ? o.rates : [])
     .map((r) => ({ price: tfNum(r?.price), days: r?.days ? [r.days].flat().map((d) => TF_DAYS.indexOf(String(d).slice(0, 3).toLowerCase())) : null, shares: r?.hours ? tfShares(tfRanges(r.hours)) : null, label: r?.name }))
     .filter((r) => r.price != null);
@@ -71,9 +132,11 @@ const tfOwn = (o, i, base, shares) => {
   };
 };
 
-// The offers compared: the regulated ones at this power, then the config's own. `tempo`: whether its calendar is known.
+// The offers compared: the regulated ones at this power (euros: none in another currency), then the config's own.
+// `tempo`: whether its calendar is known.
 export const tfOffers = (config, { tempo = true, power = tfPower(config.power) } = {}) => {
   const T = TF_TARIFF;
+  const eur = tfCurrency(config.currency).eur;
   const shares = tfShares(tfRanges(config.off_peak || TF_OFF_PEAK));
   const only = Array.isArray(config.compare) ? config.compare : ["base", "hphc", "tempo"];
   const base = T.base[power > 6 ? 1 : 0];
@@ -90,8 +153,9 @@ export const tfOffers = (config, { tempo = true, power = tfPower(config.power) }
         return p + (o - p) * TF_TEMPO_OFF[h.h];
       },
     },
-  ].filter((o) => only.includes(o.key) && o.monthly && (o.key !== "tempo" || tempo));
-  const own = (Array.isArray(config.offers) ? config.offers : []).map((o, i) => tfOwn(o, i, T.monthly[power], shares)).filter(Boolean);
+  ].filter((o) => eur && only.includes(o.key) && o.monthly && (o.key !== "tempo" || tempo));
+  // The regulated subscription is in euros: no default in another currency.
+  const own = (Array.isArray(config.offers) ? config.offers : []).map((o, i) => tfOwn(o, i, eur ? T.monthly[power] : 0, shares)).filter(Boolean);
   return [...all, ...own];
 };
 
@@ -254,7 +318,8 @@ export const tfTempo = (now, tz) => {
 };
 
 // ── Replay ───────────────────────────────────────────────────────────────────
-// Each offer's cost over the hours, by month; the subscription counts for the days that have a reading.
+// Each offer's cost over the hours, by month; the subscription counts for the days that have a reading. An offer with
+// tiers counts the month's kWh offer by offer, here: the hours are shared by the cards.
 export const tfReplay = (hours, offers) => {
   const months = new Map();
   for (const h of hours) {
@@ -271,7 +336,14 @@ export const tfReplay = (hours, offers) => {
       const [y, mo] = m.key.split("-").map(Number);
       return (o.monthly * m.days.size) / new Date(Date.UTC(y, mo, 0)).getUTCDate();
     });
-    for (const h of hours) by[index.get(h.month)] += h.kwh * o.price(h);
+    if (o.tiers) {
+      const used = new Float64Array(list.length);
+      for (const h of hours) {
+        const i = index.get(h.month);
+        by[i] += tfTierCost(o.tiers, used[i], h.kwh);
+        used[i] += h.kwh;
+      }
+    } else for (const h of hours) by[index.get(h.month)] += h.kwh * o.price(h);
     return { ...o, months: by, total: by.reduce((a, b) => a + b, 0) };
   });
   return {
@@ -299,7 +371,8 @@ export const tfFit = (power, kva) => {
 // Everything the card shows, from the year read and the Tempo calendar (null: not compared).
 export const tfModel = (config, data, days, now, tz) => {
   const { hours, full } = tfHours(data.rows, now, tz);
-  const known = !!days && hours.length > 0 && hours.every((h) => days[h.tempo]);
+  const money = tfCurrency(config.currency);
+  const known = money.eur && !!days && hours.length > 0 && hours.every((h) => days[h.tempo]);
   // Shared hours: without Tempo, no colour left by another card.
   for (const h of hours) h.color = known ? days[h.tempo] : undefined;
   const offers = tfOffers(config, { tempo: known });
@@ -309,9 +382,10 @@ export const tfModel = (config, data, days, now, tz) => {
   const ref = current || r.offers.find((o) => o.key === "base") || r.offers.at(-1);
   const best = r.offers[0];
   // Less than one euro apart: the same price, no reason to change.
-  const same = !best || ref.total - best.total < 1;
+  const same = !best || ref.total - best.total < money.unit;
   const power = tfPower(config.power);
-  const fit = tfFit(power, data.peak?.kva);
+  // The subscribed power is French (kVA): nothing to say in another currency.
+  const fit = money.eur ? tfFit(power, data.peak?.kva) : null;
   if (fit?.kind === "lower" && ref) {
     const less = tfOffers(config, { tempo: known, power: fit.power }).find((o) => o.key === ref.key);
     // An offer of the config has its own subscription: no price known at another power.
@@ -322,7 +396,7 @@ export const tfModel = (config, data, days, now, tz) => {
   if (!same)
     best.months.forEach((v, i) => {
       const more = v - ref.months[i];
-      if (more >= 1 && (!worst || more > worst.more)) worst = { i, more };
+      if (more >= money.unit && (!worst || more > worst.more)) worst = { i, more };
     });
-  return { ...r, full, known, current, ref, best: same ? ref : best, other, same, saving: same ? 0 : ref.total - best.total, worst, fit, peak: data.peak, power, red: known ? tfRedSaving(hours) : 0 };
+  return { ...r, full, known, current, ref, best: same ? ref : best, other, same, saving: same ? 0 : ref.total - best.total, worst, fit, peak: data.peak, power, unit: money.unit, red: known ? tfRedSaving(hours) : 0 };
 };

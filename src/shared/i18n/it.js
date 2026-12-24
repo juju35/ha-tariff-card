@@ -63,6 +63,8 @@ export default {
     ed_contract_helper: "Il riferimento per il risparmio; le tue offerte si aggiungono in YAML",
     ed_power: "Potenza impegnata",
     ed_power_helper: "Sulla bolletta, in kVA",
+    ed_currency: "Valuta",
+    ed_currency_helper: "Codice come EUR o JPY. Con una valuta diversa da EUR, si confrontano solo le sue offerte",
     ed_off_peak: "Ore vuote",
     ed_off_peak_helper: "Per esempio 22:30-06:30, o due fasce: 01:00-06:00, 13:00-16:00",
     ed_energy: "Sensori di energia del contatore",

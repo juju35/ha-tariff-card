@@ -63,6 +63,8 @@ export default {
     ed_contract_helper: "Základ pre výpočet úspory; vlastné ponuky sa pridávajú v YAML",
     ed_power: "Zmluvný výkon",
     ed_power_helper: "Na vašej faktúre, v kVA",
+    ed_currency: "Mena",
+    ed_currency_helper: "Kód, napríklad EUR alebo JPY. Pri inej mene ako EUR sa porovnávajú iba vaše vlastné ponuky",
     ed_off_peak: "Hodiny mimo špičky",
     ed_off_peak_helper: "Napríklad 22:30-06:30 alebo dva rozsahy: 01:00-06:00, 13:00-16:00",
     ed_energy: "Senzory energie elektromera",

@@ -63,6 +63,8 @@ export default {
     ed_contract_helper: "What the savings are counted from; offers of your own are added in YAML",
     ed_power: "Subscribed power",
     ed_power_helper: "On your bill, in kVA",
+    ed_currency: "Currency",
+    ed_currency_helper: "Code such as EUR or JPY. Other than EUR, only your own offers are compared",
     ed_off_peak: "Off-peak hours",
     ed_off_peak_helper: "For example 22:30-06:30, or two ranges: 01:00-06:00, 13:00-16:00",
     ed_energy: "Meter's energy sensors",

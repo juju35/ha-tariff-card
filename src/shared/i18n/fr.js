@@ -63,6 +63,8 @@ export default {
     ed_contract_helper: "Le point de départ des économies ; vos propres offres s'ajoutent en YAML",
     ed_power: "Puissance souscrite",
     ed_power_helper: "Sur votre facture, en kVA",
+    ed_currency: "Devise",
+    ed_currency_helper: "Code comme EUR ou JPY. Hors EUR, seules vos propres offres sont comparées",
     ed_off_peak: "Heures creuses",
     ed_off_peak_helper: "Par exemple 22:30-06:30, ou deux plages : 01:00-06:00, 13:00-16:00",
     ed_energy: "Capteurs d'énergie du compteur",

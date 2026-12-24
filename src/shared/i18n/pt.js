@@ -63,6 +63,8 @@ export default {
     ed_contract_helper: "Ponto de partida da poupança; as suas ofertas são adicionadas em YAML",
     ed_power: "Potência contratada",
     ed_power_helper: "Na sua fatura, em kVA",
+    ed_currency: "Moeda",
+    ed_currency_helper: "Código como EUR ou JPY. Sem ser EUR, só são comparadas as suas próprias ofertas",
     ed_off_peak: "Horas de vazio",
     ed_off_peak_helper: "Por exemplo 22:30-06:30, ou dois períodos: 01:00-06:00, 13:00-16:00",
     ed_energy: "Sensores de energia do contador",

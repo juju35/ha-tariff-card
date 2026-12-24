@@ -63,6 +63,8 @@ export default {
     ed_contract_helper: "Punkt odniesienia oszczędności; własne oferty dodaje się w YAML",
     ed_power: "Moc umowna",
     ed_power_helper: "Na rachunku, w kVA",
+    ed_currency: "Waluta",
+    ed_currency_helper: "Kod, np. EUR lub JPY. Przy walucie innej niż EUR porównywane są tylko własne oferty",
     ed_off_peak: "Godziny poza szczytem",
     ed_off_peak_helper: "Na przykład 22:30-06:30 lub dwa zakresy: 01:00-06:00, 13:00-16:00",
     ed_energy: "Czujniki energii licznika",

@@ -63,6 +63,8 @@ export default {
     ed_contract_helper: "Полазна тачка уштеде; сопствене понуде се додају у YAML-у",
     ed_power: "Уговорена снага",
     ed_power_helper: "На вашем рачуну, у kVA",
+    ed_currency: "Валута",
+    ed_currency_helper: "Код као EUR или JPY. Осим за EUR, пореде се само ваше сопствене понуде",
     ed_off_peak: "Сати ниже тарифе",
     ed_off_peak_helper: "На пример 22:30-06:30, или два периода: 01:00-06:00, 13:00-16:00",
     ed_energy: "Сензори енергије бројила",

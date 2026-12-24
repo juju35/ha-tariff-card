@@ -63,6 +63,8 @@ export default {
     ed_contract_helper: "Ietaupījuma atskaites punkts; savus piedāvājumus pievieno YAML",
     ed_power: "Līguma jauda",
     ed_power_helper: "Jūsu rēķinā, kVA",
+    ed_currency: "Valūta",
+    ed_currency_helper: "Kods, piemēram, EUR vai JPY. Ja valūta nav EUR, tiek salīdzināti tikai jūsu paša piedāvājumi",
     ed_off_peak: "Minimuma stundas",
     ed_off_peak_helper: "Piemēram, 22:30-06:30 vai divi intervāli: 01:00-06:00, 13:00-16:00",
     ed_energy: "Skaitītāja enerģijas sensori",

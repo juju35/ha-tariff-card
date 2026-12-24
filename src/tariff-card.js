@@ -79,6 +79,7 @@ class TariffCard extends RcCard {
   static i18n = TF_I18N;
   static defaults = {
     power: 6,
+    currency: "EUR",
     off_peak: TF_OFF_PEAK,
     tempo_calendar: true,
     illustration: true,
@@ -173,11 +174,12 @@ class TariffCard extends RcCard {
     if (!h?.callWS || !c || !this._seen) return;
     const tz = rcZone(h);
     const now = Date.now();
-    const key = JSON.stringify([c.energy, c.power_sensor, c.tempo_calendar, rcDayStart(now, tz)]);
+    const key = JSON.stringify([c.energy, c.power_sensor, c.tempo_calendar, c.currency, rcDayStart(now, tz)]);
     if (key === this._key && (!this._retryAt || now < this._retryAt)) return;
     this._key = key;
     this._retryAt = null;
-    const wantsTempo = c.tempo_calendar !== false && (!Array.isArray(c.compare) || c.compare.includes("tempo"));
+    // Tempo is a French offer in euros: in another currency its calendar is not read.
+    const wantsTempo = tfCurrency(c.currency).eur && c.tempo_calendar !== false && (!Array.isArray(c.compare) || c.compare.includes("tempo"));
     const [data, days] = await Promise.all([tfRead(h, c, now, tz).catch(() => null), wantsTempo ? tfTempo(now, tz) : null]);
     if (key !== this._key) return;
     // A failure is tried again; what was shown stays meanwhile.
@@ -196,8 +198,19 @@ class TariffCard extends RcCard {
     return new Intl.NumberFormat(this._lang(), { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v);
   }
 
-  _eur(v, digits = 0) {
-    return new Intl.NumberFormat(this._lang(), { style: "currency", currency: "EUR", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v);
+  // An amount in the card's currency, with the digits asked for; a currency without decimals shows amounts without them
+  // and prices per kWh with two.
+  _money(v, digits = 0) {
+    const { code, digits: own } = tfCurrency(this._config.currency);
+    const d = own === 0 ? (digits > 2 ? 2 : 0) : digits;
+    return new Intl.NumberFormat(this._lang(), { style: "currency", currency: code, minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+  }
+
+  // The kWh a tier covers in the month: "≤ 120 kWh", "120–300 kWh", "> 300 kWh" (a single price: "kWh").
+  _tier([from, to]) {
+    const n = (v) => new Intl.NumberFormat(this._lang(), { maximumFractionDigits: 2 }).format(v);
+    if (to == null) return from ? `> ${n(from)} kWh` : "kWh";
+    return from ? `${n(from)}–${n(to)} kWh` : `≤ ${n(to)} kWh`;
   }
 
   _unit(v, unit) {
@@ -251,7 +264,7 @@ class TariffCard extends RcCard {
   }
 
   _status(m) {
-    if (m.state === "save") return this._t("st_save", { v: this._eur(m.saving) });
+    if (m.state === "save") return this._t("st_save", { v: this._money(m.saving) });
     if (m.state === "pick") return this._name(m.best);
     return this._t(`st_${m.state}`);
   }
@@ -298,11 +311,11 @@ class TariffCard extends RcCard {
   // The answer: the best offer and what it saves, or the contract kept and how far the next one is.
   _verdict(m) {
     const per = m.full ? this._t("per_year") : this._t("over", { d: this._period(m) });
-    const total = this._eur(m.best.total);
-    const big = m.same ? total : `−${this._eur(m.saving)}`;
+    const total = this._money(m.best.total);
+    const big = m.same ? total : `−${this._money(m.saving)}`;
     let text = "";
-    if (!m.same) text = this._t(m.current ? "instead_mine" : "instead", { a: total, b: this._eur(m.ref.total), name: this._name(m.ref) });
-    else if (m.other) text = this._t("less_than", { v: this._eur(Math.max(0, m.other.total - m.best.total)), name: this._name(m.other) });
+    if (!m.same) text = this._t(m.current ? "instead_mine" : "instead", { a: total, b: this._money(m.ref.total), name: this._name(m.ref) });
+    else if (m.other) text = this._t("less_than", { v: this._money(Math.max(0, m.other.total - m.best.total)), name: this._name(m.other) });
     return `<div class="vd"><span class="vl">${rcEsc(this._t(m.state === "best" ? "already" : "best_for"))}</span><div class="vr"><b class="vn">${rcEsc(this._name(m.best))}</b><b class="va">${rcEsc(big)}<small> ${rcEsc(per)}</small></b></div>${text ? `<span class="vt">${rcEsc(text)}</span>` : ""}${m.full ? "" : `<span class="vt">${rcEsc(this._t("short"))}</span>`}</div>`;
   }
 
@@ -315,7 +328,7 @@ class TariffCard extends RcCard {
     const bars = m.months
       .map((x, i) => {
         const h = (v) => `${((v / top) * 100).toFixed(1)}%`;
-        const text = `${this._monthName(x.key)}: ${this._name(a)} ${this._eur(a.months[i])}, ${this._name(b)} ${this._eur(b.months[i])}`;
+        const text = `${this._monthName(x.key)}: ${this._name(a)} ${this._money(a.months[i])}, ${this._name(b)} ${this._money(b.months[i])}`;
         return `<button class="mo${this._month === i ? " on" : ""}" data-month="${i}" data-k="m-${i}" aria-pressed="${this._month === i}" aria-label="${rcEsc(text)}" title="${rcEsc(text)}"><span class="bars"><i style="height:${h(a.months[i])}"></i><i class="${b.months[i] <= a.months[i] ? "lo" : "hi"}" style="height:${h(b.months[i])}"></i></span><span class="ml">${rcEsc(this._monthName(x.key, "narrow"))}</span></button>`;
       })
       .join("");
@@ -328,7 +341,7 @@ class TariffCard extends RcCard {
     const x = m.months[this._month];
     if (!x) return "";
     const head = [this._date(`${x.key}-15T12:00:00Z`, { month: "long", year: "numeric" }, "UTC"), `${this._fmt(x.kwh)} kWh`].join(" · ");
-    const line = (o) => `<div class="or"><span class="on2">${rcEsc(this._name(o))}</span><b>${rcEsc(this._eur(o.months[this._month], 2))}</b></div>`;
+    const line = (o) => `<div class="or"><span class="on2">${rcEsc(this._name(o))}</span><b>${rcEsc(this._money(o.months[this._month], 2))}</b></div>`;
     return `<div class="box dt"><span class="vl">${rcEsc(head)}</span>${line(a)}${line(b)}</div>`;
   }
 
@@ -343,15 +356,15 @@ class TariffCard extends RcCard {
     const red = TF_TARIFF.tempo.red[0];
     if (m.worst) {
       const x = m.months[m.worst.i];
-      const why = m.best.key === "tempo" && x.red ? this._t("red_days", { n: this._fmt(x.red), p: this._eur(red, 2) }) : `${this._fmt(x.kwh)} kWh`;
+      const why = m.best.key === "tempo" && x.red ? this._t("red_days", { n: this._fmt(x.red), p: this._money(red, 2) }) : `${this._fmt(x.kwh)} kWh`;
       const month = this._monthName(x.key);
-      out += this._tile("warn", "mdi:alert", this._t("dearer", { m: month.charAt(0).toLocaleUpperCase(this._lang()) + month.slice(1), v: this._eur(m.worst.more) }), why);
+      out += this._tile("warn", "mdi:alert", this._t("dearer", { m: month.charAt(0).toLocaleUpperCase(this._lang()) + month.slice(1), v: this._money(m.worst.more) }), why);
     }
-    if (m.best.key === "tempo" && m.red >= 1) out += this._tile("ok", "mdi:trending-down", this._t("cut"), this._t("cut_sub", { v: this._eur(m.red) }));
+    if (m.best.key === "tempo" && m.red >= m.unit) out += this._tile("ok", "mdi:trending-down", this._t("cut"), this._t("cut_sub", { v: this._money(m.red) }));
     if (m.fit) {
       const { kind, power, saving } = m.fit;
       const draw = this._t("draw", { v: `${this._fmt(m.peak.kva, 1)} kVA`, d: this._date(m.peak.at, { day: "numeric", month: "long" }) });
-      const text = saving >= 1 ? `${draw} · −${this._eur(saving)}` : draw;
+      const text = saving >= m.unit ? `${draw} · −${this._money(saving)}` : draw;
       out += this._tile(kind === "tight" ? "warn" : kind === "lower" ? "info" : "ok", "mdi:meter-electric", this._t(`fit_${kind}`, { n: power }), text, this._t(`b_${kind}`), this._config.power_sensor);
     }
     if (m.noTempo) out += `<div class="hint">${rcEsc(this._t("no_tempo"))}</div>`;
@@ -369,8 +382,8 @@ class TariffCard extends RcCard {
       .map((o) => {
         const d = o.total - m.ref.total;
         const mine = o === m.current;
-        const gap = o === m.ref ? "" : `<span class="gap ${d <= 0 ? "lo" : "hi"}">${d <= 0 ? "−" : "+"}${rcEsc(this._eur(Math.abs(d)))}</span>`;
-        return `<div class="of${mine ? " mine" : ""}"><ha-icon icon="${rcEsc(o.icon)}"></ha-icon><div class="ox"><div class="or"><span class="on2">${rcEsc(this._name(o))}</span>${mine ? `<span class="rb">${rcEsc(this._t("current"))}</span>` : gap}<b>${rcEsc(this._eur(o.total))}</b></div><i style="width:${((o.total / top) * 100).toFixed(1)}%"></i></div></div>`;
+        const gap = o === m.ref ? "" : `<span class="gap ${d <= 0 ? "lo" : "hi"}">${d <= 0 ? "−" : "+"}${rcEsc(this._money(Math.abs(d)))}</span>`;
+        return `<div class="of${mine ? " mine" : ""}"><ha-icon icon="${rcEsc(o.icon)}"></ha-icon><div class="ox"><div class="or"><span class="on2">${rcEsc(this._name(o))}</span>${mine ? `<span class="rb">${rcEsc(this._t("current"))}</span>` : gap}<b>${rcEsc(this._money(o.total))}</b></div><i style="width:${((o.total / top) * 100).toFixed(1)}%"></i></div></div>`;
       })
       .join("");
     return this._section("offers", this._t("offers"), this._t("compared", { n: this._fmt(m.offers.length) }), `<div class="ofs">${rows}</div>`);
@@ -378,20 +391,22 @@ class TariffCard extends RcCard {
 
   // The prices behind the figures: the subscription, then each price per kWh (Tempo: peak / off-peak by colour).
   _prices(m) {
-    const label = (k, own) => own || (k ? this._t(`p_${k}`) : "kWh");
+    const label = (k, own, range) => (range ? this._tier(range) : own || (k ? this._t(`p_${k}`) : "kWh"));
     const rows = m.offers
       .map((o) => {
-        const lines = o.lines.map(([k, v, own]) => `<span>${rcEsc(label(k, own))}</span><b>${rcEsc([v].flat().map((x) => this._eur(x, 4)).join(" / "))}</b>`).join("");
-        return `<div class="box pr"><span class="on2">${rcEsc(this._name(o))}</span><b>${rcEsc(this._t("a_month", { v: this._eur(o.monthly, 2) }))}</b>${lines}</div>`;
+        const lines = o.lines.map(([k, v, own, range]) => `<span>${rcEsc(label(k, own, range))}</span><b>${rcEsc([v].flat().map((x) => this._money(x, 4)).join(" / "))}</b>`).join("");
+        return `<div class="box pr"><span class="on2">${rcEsc(this._name(o))}</span><b>${rcEsc(this._t("a_month", { v: this._money(o.monthly, 2) }))}</b>${lines}</div>`;
       })
       .join("");
     const source = m.known ? `<div class="src">${rcEsc(this._t("source"))} <a href="https://jourtempo.fr/" target="_blank" rel="noreferrer">Jour Tempo</a></div>` : "";
-    const since = this._date(`${TF_TARIFF.since}T12:00:00Z`, { day: "numeric", month: "long", year: "numeric" }, "UTC");
+    // The date of the French grid: nothing to show when none of its offers is compared.
+    const regulated = m.offers.some((o) => !o.key.startsWith("own-"));
+    const since = regulated || tfCurrency(this._config.currency).eur ? this._date(`${TF_TARIFF.since}T12:00:00Z`, { day: "numeric", month: "long", year: "numeric" }, "UTC") : "";
     return this._section("prices", this._t("prices"), since, `<div class="prs">${rows}</div>${source}`);
   }
 
   _parts(m) {
-    return [m.state, m.name, m.kwh, m.offers?.map((o) => [o.key, o.total]), m.peak, m.noTempo, this._month, [...this._open], this._nightTheme(), this._dark()];
+    return [m.state, m.name, m.kwh, m.offers?.map((o) => [o.key, o.total]), m.peak, m.noTempo, this._month, [...this._open], this._nightTheme(), this._dark(), this._config.currency];
   }
 
   _draw(m) {
@@ -570,6 +585,7 @@ const tfSchema = (booleans) => (lang, _hass, config) => {
   return [
     { name: "contract", selector: { select: { mode: "dropdown", options: [...["base", "hphc", "tempo"].map((value) => ({ value, label: t(`of_${value}`) })), ...own.map((n) => ({ value: String(n), label: String(n) }))] } } },
     { name: "power", selector: { number: { min: 3, max: 36, step: 1, mode: "box", unit_of_measurement: "kVA" } } },
+    { name: "currency", selector: { text: {} } },
     { name: "off_peak", selector: { text: {} } },
     { name: "energy", selector: { entity: { multiple: true, filter: { domain: "sensor", device_class: "energy" } } } },
     { name: "power_sensor", selector: { entity: { filter: [{ domain: "sensor", device_class: "apparent_power" }, { domain: "sensor", device_class: "power" }] } } },
@@ -585,7 +601,7 @@ const tfSchema = (booleans) => (lang, _hass, config) => {
   ];
 };
 
-const TF_HELPERS = ["contract", "power", "off_peak", "energy", "power_sensor", "tempo_calendar", "zoom", "language"];
+const TF_HELPERS = ["contract", "power", "currency", "off_peak", "energy", "power_sensor", "tempo_calendar", "zoom", "language"];
 
 const TariffCardEditor = rcEditor({
   card: TariffCard,
@@ -607,7 +623,7 @@ class TariffMiniCard extends rcMini(TariffCard, "tariff-mini-card", "") {
     if (!this._changed(["mini", this._parts(m)])) return;
     const chip = (text) => `<span class="r" title="${rcEsc(text)}"><span>${rcEsc(text)}</span></span>`;
     const chips = m.kwh
-      ? [m.state !== "pick" && this._name(m.best), this._eur(m.best.total), `${this._fmt(m.kwh)} kWh`].filter(Boolean).map(chip).join("")
+      ? [m.state !== "pick" && this._name(m.best), this._money(m.best.total), `${this._fmt(m.kwh)} kWh`].filter(Boolean).map(chip).join("")
       : chip(this._t(m.state === "load" ? "hint_load" : "hint_none"));
     const c = this._config;
     const dk = this._dark() ? " dk" : "";

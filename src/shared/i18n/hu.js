@@ -63,6 +63,8 @@ export default {
     ed_contract_helper: "A megtakarítás alapja; saját ajánlatok YAML-ban adhatók hozzá",
     ed_power: "Lekötött teljesítmény",
     ed_power_helper: "A számláján, kVA-ben",
+    ed_currency: "Pénznem",
+    ed_currency_helper: "Kód, például EUR vagy JPY. Az EUR-tól eltérő pénznemnél csak a saját ajánlatai kerülnek összehasonlításra",
     ed_off_peak: "Völgyidőszak",
     ed_off_peak_helper: "Például 22:30-06:30, vagy két sáv: 01:00-06:00, 13:00-16:00",
     ed_energy: "A mérő energiaérzékelői",

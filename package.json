@@ -1,6 +1,6 @@
 {
   "name": "ha-tariff-card",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Illustrated Lovelace card for Home Assistant: French electricity offers (Base, peak / off-peak, Tempo, weekend) compared on your own consumption, hour by hour",
   "repository": {
     "type": "git",

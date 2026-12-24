@@ -63,6 +63,8 @@ export default {
     ed_contract_helper: "Udgangspunktet for besparelsen; egne tilbud tilføjes i YAML",
     ed_power: "Aftalt effekt",
     ed_power_helper: "På din regning, i kVA",
+    ed_currency: "Valuta",
+    ed_currency_helper: "Kode som EUR eller JPY. Er den ikke EUR, sammenlignes kun dine egne tilbud",
     ed_off_peak: "Lavlasttimer",
     ed_off_peak_helper: "For eksempel 22:30-06:30, eller to perioder: 01:00-06:00, 13:00-16:00",
     ed_energy: "Målerens energisensorer",

@@ -63,6 +63,8 @@ export default {
     ed_contract_helper: "Izhodišče za prihranek; lastne ponudbe dodate v YAML",
     ed_power: "Pogodbena moč",
     ed_power_helper: "Na vašem računu, v kVA",
+    ed_currency: "Valuta",
+    ed_currency_helper: "Koda, na primer EUR ali JPY. Pri drugi valuti kot EUR se primerjajo samo vaše lastne ponudbe",
     ed_off_peak: "Ure nižje tarife",
     ed_off_peak_helper: "Na primer 22:30-06:30 ali dve obdobji: 01:00-06:00, 13:00-16:00",
     ed_energy: "Senzorji energije števca",

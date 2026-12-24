@@ -63,6 +63,8 @@ export default {
     ed_contract_helper: "Bezugspunkt der Ersparnis; eigene Angebote werden in YAML ergänzt",
     ed_power: "Vertragsleistung",
     ed_power_helper: "Auf Ihrer Rechnung, in kVA",
+    ed_currency: "Währung",
+    ed_currency_helper: "Code wie EUR oder JPY. Außer bei EUR werden nur Ihre eigenen Angebote verglichen",
     ed_off_peak: "Nebenzeiten",
     ed_off_peak_helper: "Zum Beispiel 22:30-06:30 oder zwei Bereiche: 01:00-06:00, 13:00-16:00",
     ed_energy: "Energiesensoren des Zählers",

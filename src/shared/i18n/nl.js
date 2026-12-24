@@ -63,6 +63,8 @@ export default {
     ed_contract_helper: "Vertrekpunt van de besparing; eigen aanbiedingen voegt u toe in YAML",
     ed_power: "Gecontracteerd vermogen",
     ed_power_helper: "Op uw factuur, in kVA",
+    ed_currency: "Valuta",
+    ed_currency_helper: "Code zoals EUR of JPY. Bij een andere valuta dan EUR worden alleen uw eigen aanbiedingen vergeleken",
     ed_off_peak: "Daluren",
     ed_off_peak_helper: "Bijvoorbeeld 22:30-06:30, of twee periodes: 01:00-06:00, 13:00-16:00",
     ed_energy: "Energiesensoren van de meter",

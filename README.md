@@ -40,7 +40,7 @@ An illustrated Lovelace card for **French electricity offers**: Base, peak / off
 - **One answer**: the best offer, what it saves over a year, or that you already have it
 - **Month by month**: your contract beside the best offer, the months where it costs more in red; a tap on a month gives its figures
 - **The regulated offers built in**: Base, peak / off-peak and Tempo, at every subscribed power
-- **Offers of your own**: weekend, off-peak, a chosen day, any price by day and hour (see [Your own offers](#your-own-offers))
+- **Offers of your own**: weekend, off-peak, a chosen day, any price by day and hour, or a price by tier of monthly kWh, in any currency (see [Your own offers](#your-own-offers))
 - **Tempo with its real colours**: each past day's colour, how many red days in the dearest month, and what moving half of their use to the night would save
 - **Subscribed power**: your highest draw against your kVA, and what a smaller subscription would save
 - **Illustrated header**: a Linky meter on its board and the offers' sheets on a line, **swaying**, the cheapest one ticked; night with a dark theme
@@ -107,7 +107,7 @@ The Marketplace registers the dashboard resource for you: `/local/community/ha-t
 
 ### Visual editor
 
-Edit a dashboard, click **Add card** and search for **Tariff Card** or **Tariff Mini Card**. The meter of your Energy dashboard is used as it is; choose your contract, the subscribed power and the off-peak hours, other energy sensors if you wish, the apparent power sensor, Tempo or not, the title, the illustration and the language. The preview updates live, and options left at their default are kept out of the generated YAML. The options marked *YAML only* below are set in YAML.
+Edit a dashboard, click **Add card** and search for **Tariff Card** or **Tariff Mini Card**. The meter of your Energy dashboard is used as it is; choose your contract, the subscribed power, the currency and the off-peak hours, other energy sensors if you wish, the apparent power sensor, Tempo or not, the title, the illustration and the language. The preview updates live, and options left at their default are kept out of the generated YAML. The options marked *YAML only* below are set in YAML.
 
 ### Minimal
 
@@ -176,6 +176,7 @@ zoom: true
 |---|---|---|---|---|
 | `contract` | both | string | — | Your contract, `base`, `hphc` (peak / off-peak), `tempo` or the `name` of one of your `offers`. Without it, the best offer is compared with Base |
 | `power` | both | number | `6` | Subscribed power in kVA (3, 6, 9, 12, 15, 18, 24, 30 or 36) |
+| `currency` | both | string | `EUR` | The currency code of your offers (`JPY`, `CHF`…); an invalid one is read as `EUR`. In another currency than `EUR` only your own `offers` are compared: see [Your own offers](#your-own-offers) |
 | `off_peak` | both | string | `22:00-06:00` | Your off-peak hours; several ranges separated by commas |
 | `energy` | both | string or list | Energy dashboard | The meter's energy sensors (or statistics); several indexes are added up |
 | `power_sensor` | both | string | — | The home's apparent power (VA) or power (W), for the subscribed power |
@@ -220,12 +221,40 @@ offers:
 | Key | Description |
 |---|---|
 | `name` | Required: the offer's name |
-| `price` | Required: the price per kWh when nothing else applies |
-| `monthly` | The subscription per month; the regulated one by default |
+| `price` | Required, unless `tiers` is given: the price per kWh when nothing else applies |
+| `monthly` | The subscription per month; the regulated one by default (`0` when `currency` is not `EUR`) |
 | `off_peak` | The price during the card's `off_peak` hours |
 | `weekend` | The price on Saturdays and Sundays, all day |
 | `rates` | Prices by `days` (`mon` to `sun`) and `hours`, each optional; the first that matches wins, before `weekend` and `off_peak` |
+| `tiers` | The price per kWh by tier of monthly consumption, see [Prices by tier](#prices-by-tier-and-other-currencies) |
 | `icon` | An `mdi:` icon |
+
+#### Prices by tier and other currencies
+
+`tiers` lists the tiers of the month: each has a `price` per kWh and the `up_to` limit in kWh (`up_to_kwh` works too). The last one, without `up_to`, is the price beyond; if there is none, the last price goes on. The tiers are sorted for you, and an entry with a price that is not a number, or negative, is ignored. An offer with tiers has one price per tier: its `price`, `rates`, `weekend` and `off_peak` are not used (and `price` is not required).
+
+The count starts again at each calendar month, for each offer, in the order of the hours; an hour that crosses a limit is shared between the two prices. The first month of a history shorter than a year starts at the first hour known, so its tiers are counted on a partial month.
+
+`currency` sets the currency of the card. The regulated French offers (`base`, `hphc`, `tempo`) are in euros: in another currency they are not compared, the Tempo calendar is not downloaded, the subscribed power is not checked, and the *Prices used* date of the French grid is hidden. A currency without decimals (such as `JPY`) shows amounts without them, and two offers less than 100 of that currency apart count as the same price.
+
+An example for Japan, TEPCO's *Juryo Denryoku B* (prices are examples; check your own bill):
+
+```yaml
+type: custom:tariff-card
+currency: JPY
+contract: TEPCO B
+offers:
+  - name: TEPCO B
+    monthly: 1568.24
+    tiers:
+      - up_to: 120
+        price: 29.85
+      - up_to: 300
+        price: 36.45
+      - price: 40.54
+```
+
+The fuel cost adjustment and the renewable energy levy are not in these prices, and the tiers follow the calendar month, not your billing period (a meter read in the middle of the month shifts them). The figures are an estimate.
 
 ## Screenshots
 

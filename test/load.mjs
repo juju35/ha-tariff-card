@@ -111,7 +111,7 @@ export const load = ({ now } = {}) => {
   const code = [read("shared"), ...cards.map((c) => `{\n${read(c)}}\n`)].join("\n");
   return vm.runInContext(
     `${code}
-    ({ RcCard, RC_I18N, TF_I18N, rcLang, TF_TARIFF, tfPower, tfRanges, tfShares, tfOffers, tfHours, tfMeters, tfCalendar, tfRead, tfTempo, tfUpToDate, tfReplay, tfFit, tfModel, tfRedSaving, customElements, window,
+    ({ RcCard, RC_I18N, TF_I18N, rcLang, TF_TARIFF, tfPower, tfRanges, tfShares, tfOffers, tfCurrency, tfHours, tfMeters, tfCalendar, tfRead, tfTempo, tfUpToDate, tfReplay, tfFit, tfModel, tfRedSaving, customElements, window,
        cards: Object.fromEntries(${JSON.stringify([...cards, "tariff-mini-card"])}.map((t) => [t, customElements.get(t)])) })`,
     ctx,
   );
