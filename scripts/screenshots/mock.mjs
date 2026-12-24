@@ -43,7 +43,10 @@ export const pageScript = () => `
     if (w < 6 && ((m === 0 && n >= 5 && n <= 15) || (m === 1 && n >= 2 && n <= 11) || (m === 2 && n >= 2 && n <= 3))) return "rouge";
     return (m <= 1 || m >= 10) && n >= 17 && n <= 24 ? "blanc" : m === 2 && n >= 4 && n <= 12 ? "blanc" : "bleu";
   };
-  window.fetch = async () => {
+  // The harness compares its pictures with fetch("data:..."): only the calendar is mocked.
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (url, opts) => {
+    if (String(url).startsWith("data:")) return realFetch(url, opts);
     let csv = "date,couleur,saison\\n";
     for (let t = Real.UTC(2025, 9, 1); t < ${NOW}; t += DAY) { const d = new Real(t); csv += d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()) + "," + color(d) + ",\\n"; }
     return { ok: true, text: async () => csv };
