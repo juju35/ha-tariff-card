@@ -23,6 +23,7 @@ export default {
     st_none: "Ingen data",
     hint_load: "Læser de seneste tolv måneder…",
     hint_none: "Ingen energistatistik pr. time fundet: vælg målerens sensor i kortets indstillinger",
+    hint_offers: "Ingen tilbud at sammenligne: tilføj dine egne i kortets YAML (offers)",
     no_tempo: "Tempo sammenlignes ikke: farvekalenderen kunne ikke læses",
     short: "Mindre end et års historik: vinteren vejer tungt, se igen senere",
     best_for: "Bedste tilbud til dit hjem",

@@ -23,6 +23,7 @@ export default {
     st_none: "Geen gegevens",
     hint_load: "De laatste twaalf maanden worden gelezen…",
     hint_none: "Geen energiestatistieken per uur gevonden: kies de sensor van uw meter in de kaartinstellingen",
+    hint_offers: "Geen aanbod om te vergelijken: voeg uw eigen aanbod toe in de YAML van de kaart (offers)",
     no_tempo: "Tempo wordt niet vergeleken: de kleurenkalender kon niet worden gelezen",
     short: "Minder dan een jaar geschiedenis: de winter weegt zwaar, kijk later opnieuw",
     best_for: "Beste aanbod voor uw woning",

@@ -23,6 +23,7 @@ export default {
     st_none: "Nav datu",
     hint_load: "Nolasa pēdējos divpadsmit mēnešus…",
     hint_none: "Nav atrasta stundu enerģijas statistika: izvēlieties skaitītāja sensoru kartītes iestatījumos",
+    hint_offers: "Nav piedāvājumu, ko salīdzināt: pievienojiet savus kartītes YAML (offers)",
     no_tempo: "Tempo netiek salīdzināts: krāsu kalendāru neizdevās nolasīt",
     short: "Mazāk nekā gads vēstures: ziema daudz nosaka, pārbaudiet vēlāk",
     best_for: "Labākais piedāvājums jūsu mājoklim",

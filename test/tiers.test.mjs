@@ -187,3 +187,13 @@ test("card: a single offer shows its total and its price", async () => {
   assert.match(h, /€1,872/);
   assert.match(h, /€0\.2000/);
 });
+
+test("card in yen without any offer: it asks for one, the statistics are there", async () => {
+  for (const tag of ["tariff-card", "tariff-mini-card"]) {
+    const h = html(await make(page(), tag, { currency: "JPY" }));
+    assert.match(h, /No offer to compare/);
+    assert.doesNotMatch(h, /No hourly energy statistics/);
+  }
+  const none = html(await make(page(), "tariff-card", { currency: "JPY" }, makeHass({ kwh: 0 })));
+  assert.match(none, /No hourly energy statistics/);
+});

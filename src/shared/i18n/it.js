@@ -23,6 +23,7 @@ export default {
     st_none: "Nessun dato",
     hint_load: "Lettura degli ultimi dodici mesi…",
     hint_none: "Nessuna statistica oraria dell'energia: scegli il sensore del contatore nelle impostazioni della scheda",
+    hint_offers: "Nessuna offerta da confrontare: aggiungi le tue nello YAML della scheda (offers)",
     no_tempo: "Tempo non è confrontato: il calendario dei colori non è leggibile",
     short: "Meno di un anno di storico: l'inverno pesa molto, ricontrolla più avanti",
     best_for: "Offerta migliore per la tua casa",

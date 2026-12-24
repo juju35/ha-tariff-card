@@ -23,6 +23,7 @@ export default {
     st_none: "No data",
     hint_load: "Reading the last twelve months…",
     hint_none: "No hourly energy statistics found: choose your meter's sensor in the card's settings",
+    hint_offers: "No offer to compare: add yours to the card's YAML (offers)",
     no_tempo: "Tempo is not compared: its calendar of colours could not be read",
     short: "Less than a year of history: winter weighs a lot, look again later",
     best_for: "Best offer for your home",

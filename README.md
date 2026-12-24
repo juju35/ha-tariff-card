@@ -235,7 +235,7 @@ offers:
 
 The count starts again at each calendar month, for each offer, in the order of the hours; an hour that crosses a limit is shared between the two prices. The first month of a history shorter than a year starts at the first hour known, so its tiers are counted on a partial month.
 
-`currency` sets the currency of the card. The regulated French offers (`base`, `hphc`, `tempo`) are in euros: in another currency they are not compared, the Tempo calendar is not downloaded, the subscribed power is not checked, and the *Prices used* date of the French grid is hidden. A currency without decimals (such as `JPY`) shows amounts without them, and two offers less than 100 of that currency apart count as the same price.
+`currency` sets the currency of the card. The regulated French offers (`base`, `hphc`, `tempo`) are in euros: in another currency they are not compared, the Tempo calendar is not downloaded, the subscribed power is not checked, and the *Prices used* date of the French grid is hidden. Until you add an offer, the card asks for one. A currency without decimals (such as `JPY`) shows amounts without them, and two offers less than 100 of that currency apart count as the same price.
 
 An example for Japan, TEPCO's *Juryo Denryoku B* (prices are examples; check your own bill):
 

@@ -23,6 +23,7 @@ export default {
     st_none: "Žádná data",
     hint_load: "Čtení posledních dvanácti měsíců…",
     hint_none: "Hodinové statistiky energie nenalezeny: vyberte senzor elektroměru v nastavení karty",
+    hint_offers: "Žádná nabídka k porovnání: přidejte vlastní v YAML karty (offers)",
     no_tempo: "Tempo se neporovnává: kalendář barev se nepodařilo načíst",
     short: "Méně než rok historie: zima hodně váží, podívejte se znovu později",
     best_for: "Nejlepší nabídka pro váš domov",

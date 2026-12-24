@@ -23,6 +23,7 @@ export default {
     st_none: "Keine Daten",
     hint_load: "Die letzten zwölf Monate werden gelesen…",
     hint_none: "Keine stündlichen Energiestatistiken gefunden: Wählen Sie den Sensor Ihres Zählers in den Karteneinstellungen",
+    hint_offers: "Kein Angebot zum Vergleichen: Fügen Sie Ihre Angebote im YAML der Karte hinzu (offers)",
     no_tempo: "Tempo wird nicht verglichen: Der Farbkalender konnte nicht gelesen werden",
     short: "Weniger als ein Jahr Verlauf: Der Winter zählt viel, später erneut prüfen",
     best_for: "Bestes Angebot für Ihr Zuhause",

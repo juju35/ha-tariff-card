@@ -23,6 +23,7 @@ export default {
     st_none: "Fără date",
     hint_load: "Se citesc ultimele douăsprezece luni…",
     hint_none: "Nu există statistici orare de energie: alegeți senzorul contorului în setările cardului",
+    hint_offers: "Nicio ofertă de comparat: adăugați-le pe ale dvs. în YAML-ul cardului (offers)",
     no_tempo: "Tempo nu este comparat: calendarul culorilor nu a putut fi citit",
     short: "Mai puțin de un an de istoric: iarna contează mult, reveniți mai târziu",
     best_for: "Cea mai bună ofertă pentru locuința dvs.",

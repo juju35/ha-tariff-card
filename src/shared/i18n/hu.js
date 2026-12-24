@@ -23,6 +23,7 @@ export default {
     st_none: "Nincs adat",
     hint_load: "Az elmúlt tizenkét hónap olvasása…",
     hint_none: "Nincs óránkénti energiastatisztika: válassza ki a mérő érzékelőjét a kártya beállításaiban",
+    hint_offers: "Nincs összehasonlítható ajánlat: adja meg a sajátjait a kártya YAML-jában (offers)",
     no_tempo: "A Tempo nincs összehasonlítva: a színnaptár nem olvasható",
     short: "Egy évnél rövidebb előzmény: a tél sokat számít, nézze meg később",
     best_for: "A legjobb ajánlat az otthonának",

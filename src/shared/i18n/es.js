@@ -23,6 +23,7 @@ export default {
     st_none: "Sin datos",
     hint_load: "Leyendo los últimos doce meses…",
     hint_none: "No hay estadísticas horarias de energía: elija el sensor de su contador en los ajustes de la tarjeta",
+    hint_offers: "Ninguna oferta que comparar: añada las suyas en el YAML de la tarjeta (offers)",
     no_tempo: "Tempo no se compara: no se pudo leer su calendario de colores",
     short: "Menos de un año de historial: el invierno pesa mucho, vuelva a mirar más adelante",
     best_for: "Mejor oferta para su hogar",

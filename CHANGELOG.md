@@ -1,11 +1,12 @@
 # Changelog
 
-## 1.1.0 - 2026-12-24
+## Unreleased
 
 ### Features
 - **Tiered prices** in your own offers: `tiers` gives the price per kWh by monthly consumption (for example 0-120 kWh, 120-300 kWh, then the rest). The count starts again each calendar month, and an hour that crosses a limit is shared between the two prices.
 - **`currency`** on both cards: any currency code, euro by default. In another currency only your own offers are compared (the regulated French ones are in euros), the Tempo calendar is not read, and the subscribed power is not checked. Amounts follow the currency's decimals, and the gap under which two offers cost the same follows it too.
 - The visual editor has the `currency` field, in the 22 languages.
+- With no offer to compare (another currency and no `offers` yet), the cards ask for one instead of saying that the meter has no statistics.
 
 ## 1.0.1 - 2026-12-22
 

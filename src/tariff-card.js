@@ -239,7 +239,8 @@ class TariffCard extends RcCard {
     const name = c.title || this._t("title");
     if (!this._data) return { state: "load", name };
     const m = rcMemo((this._memo ||= {}), "model", [c, this._data, this._days], () => tfModel(c, this._data, this._days, this._now, rcZone(this._hass)));
-    if (!m.kwh || !m.ref) return { state: "none", name };
+    // Readings but no offer: outside the euro, the config's own offers are the only ones.
+    if (!m.kwh || !m.ref) return { state: "none", name, noOffer: m.kwh > 0 };
     return { ...m, name, state: !m.current ? "pick" : m.same ? "best" : "save", noTempo: !m.known && this._days != null };
   }
 
@@ -261,6 +262,11 @@ class TariffCard extends RcCard {
     } catch {
       return true;
     }
+  }
+
+  // What to do when there is nothing to show.
+  _hint(m) {
+    return this._t(m.state === "load" ? "hint_load" : m.noOffer ? "hint_offers" : "hint_none");
   }
 
   _status(m) {
@@ -406,14 +412,14 @@ class TariffCard extends RcCard {
   }
 
   _parts(m) {
-    return [m.state, m.name, m.kwh, m.offers?.map((o) => [o.key, o.total]), m.peak, m.noTempo, this._month, [...this._open], this._nightTheme(), this._dark(), this._config.currency];
+    return [m.state, m.name, m.kwh, m.offers?.map((o) => [o.key, o.total]), m.peak, m.noTempo, m.noOffer, this._month, [...this._open], this._nightTheme(), this._dark(), this._config.currency];
   }
 
   _draw(m) {
     if (!this._changed(this._parts(m))) return;
     const sub = this._sub(m);
     const head = this._head(m, this._config.show_subtitle !== false && sub ? `<div class="subt">${rcEsc(sub)}</div>` : "");
-    const body = m.kwh ? this._verdict(m) + this._months(m) + this._tips(m) + this._offers(m) + this._prices(m) : `<div class="hint">${rcEsc(this._t(m.state === "load" ? "hint_load" : "hint_none"))}</div>`;
+    const body = m.kwh ? this._verdict(m) + this._months(m) + this._tips(m) + this._offers(m) + this._prices(m) : `<div class="hint">${rcEsc(this._hint(m))}</div>`;
     this._paint(m.state, head + body, "", this._dark() ? " dk" : "");
     this._fitDrawn();
   }
@@ -624,7 +630,7 @@ class TariffMiniCard extends rcMini(TariffCard, "tariff-mini-card", "") {
     const chip = (text) => `<span class="r" title="${rcEsc(text)}"><span>${rcEsc(text)}</span></span>`;
     const chips = m.kwh
       ? [m.state !== "pick" && this._name(m.best), this._money(m.best.total), `${this._fmt(m.kwh)} kWh`].filter(Boolean).map(chip).join("")
-      : chip(this._t(m.state === "load" ? "hint_load" : "hint_none"));
+      : chip(this._hint(m));
     const c = this._config;
     const dk = this._dark() ? " dk" : "";
     if (c.illustration !== false)

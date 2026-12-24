@@ -23,6 +23,7 @@ export default {
     st_none: "Brak danych",
     hint_load: "Odczyt ostatnich dwunastu miesięcy…",
     hint_none: "Brak godzinowych statystyk energii: wybierz czujnik licznika w ustawieniach karty",
+    hint_offers: "Brak ofert do porównania: dodaj własne w YAML karty (offers)",
     no_tempo: "Tempo nie jest porównywane: nie udało się odczytać kalendarza kolorów",
     short: "Mniej niż rok historii: zima ma duże znaczenie, sprawdź ponownie później",
     best_for: "Najlepsza oferta dla Twojego domu",

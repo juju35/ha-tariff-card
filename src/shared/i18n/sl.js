@@ -23,6 +23,7 @@ export default {
     st_none: "Ni podatkov",
     hint_load: "Branje zadnjih dvanajstih mesecev…",
     hint_none: "Ni urne statistike energije: izberite senzor števca v nastavitvah kartice",
+    hint_offers: "Ni ponudb za primerjavo: dodajte svoje v YAML kartice (offers)",
     no_tempo: "Tempo ni primerjan: koledarja barv ni bilo mogoče prebrati",
     short: "Manj kot leto zgodovine: zima veliko šteje, preverite pozneje",
     best_for: "Najboljša ponudba za vaš dom",
