@@ -634,8 +634,7 @@ class TariffMiniCard extends rcMini(TariffCard, "tariff-mini-card", "") {
     const c = this._config;
     const dk = this._dark() ? " dk" : "";
     if (c.illustration !== false)
-      this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
-      <ha-card class="lvl-${m.state} bn${dk}">${this._head(m, `<div class="rs">${chips}</div>`)}</ha-card>`;
+      this._fill(`lvl-${m.state} bn${dk}`, this._head(m, `<div class="rs">${chips}</div>`));
     else this._paintMini({ level: m.state, icon: "mdi:scale-balance", status: this._status(m), chips, cls: dk, bindChips: false, title: m.name });
     if (c.illustration !== false && c.navigation_path) rcBindNav(this.shadowRoot.querySelector(".head"), c.navigation_path);
     this._fitDrawn();
