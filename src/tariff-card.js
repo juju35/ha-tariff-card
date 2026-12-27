@@ -426,7 +426,7 @@ class TariffCard extends RcCard {
 
   _bindAfter(root) {
     const on = (sel, fn) => {
-      for (const el of root.querySelectorAll(sel)) el.addEventListener("click", () => fn(el));
+      for (const el of root.querySelectorAll(sel)) rcOn(el, "click", () => fn(el));
     };
     const redraw = () => {
       this._sig = null;
