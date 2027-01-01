@@ -192,7 +192,7 @@ zoom: true
 | `navigation_path` | both | string | — | A tap on the header opens this dashboard path |
 | `illustration` | both | boolean | `true` | The illustrated header (`false`: the classic header) |
 | `illustration_theme` | both | string | `auto` | `auto` (follows the Home Assistant theme), `day` or `night` |
-| `animations` | both | boolean | `true` | The offers' sheets swaying |
+| `animations` | both | boolean | `true` | The offers' sheets swaying. `false` stops everything that moves in this card, its transitions too |
 | `zoom` | mini | boolean | `true` | The zoom button |
 | `language` | both | string | Home Assistant's | One of the [languages](#translations) |
 
